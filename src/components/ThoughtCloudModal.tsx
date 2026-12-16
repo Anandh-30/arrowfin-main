@@ -75,8 +75,6 @@ export interface ThoughtCloudModalProps {
   card: CreditCard;
   anchorEl?: HTMLElement | null;
   onClose: () => void;
-  onCompare: () => void;
-  isCompared: boolean;
 }
 
 interface AnchorBox {
@@ -157,8 +155,6 @@ export function ThoughtCloudModal({
   card,
   anchorEl,
   onClose,
-  onCompare,
-  isCompared,
 }: ThoughtCloudModalProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const cloudRef = useRef<HTMLDivElement | null>(null);
@@ -393,14 +389,14 @@ export function ThoughtCloudModal({
         >
           <defs>
             <linearGradient id="tcCloudFill" x1="20%" y1="0%" x2="80%" y2="100%">
-              <stop offset="0%" stopColor="rgba(255, 255, 255, 0.96)" />
-              <stop offset="55%" stopColor="rgba(255, 249, 233, 0.94)" />
-              <stop offset="100%" stopColor="rgba(248, 239, 207, 0.92)" />
+              <stop offset="0%" stopColor="rgba(255, 255, 255, 0.98)" />
+              <stop offset="55%" stopColor="rgba(243, 247, 255, 0.96)" />
+              <stop offset="100%" stopColor="rgba(225, 236, 255, 0.94)" />
             </linearGradient>
             <linearGradient id="tcCloudRim" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="rgba(255, 255, 255, 0.98)" />
-              <stop offset="50%" stopColor="rgba(232, 201, 121, 0.72)" />
-              <stop offset="100%" stopColor="rgba(198, 155, 69, 0.5)" />
+              <stop offset="50%" stopColor="rgba(23, 74, 145, 0.35)" />
+              <stop offset="100%" stopColor="rgba(16, 43, 99, 0.45)" />
             </linearGradient>
           </defs>
           <path
@@ -470,17 +466,6 @@ export function ThoughtCloudModal({
             </div>
           </div>
 
-          <div className="tc-fees-strip">
-            <div>
-              <span>Joining fee</span>
-              <strong>{card.joiningFee || UNAVAILABLE}</strong>
-            </div>
-            <div>
-              <span>Annual fee</span>
-              <strong>{card.annualFee || UNAVAILABLE}</strong>
-            </div>
-          </div>
-
           <section className="tc-section">
             <h3 className="tc-section-title">
               <Sparkles size={11} /> Key Benefits
@@ -510,13 +495,6 @@ export function ThoughtCloudModal({
           </section>
 
           <div className="tc-actions-row">
-            <button
-              type="button"
-              className={`secondary-button ${isCompared ? 'is-added' : ''}`}
-              onClick={onCompare}
-            >
-              {isCompared ? 'Added to compare' : 'Add to compare'}
-            </button>
             <button type="button" className="primary-button" onClick={onClose}>
               Done
             </button>

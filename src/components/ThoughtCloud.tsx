@@ -11,7 +11,7 @@ const benefitLabels: { key: BenefitKey; label: string }[] = [
   { key: 'eligibility', label: 'Eligibility' },
 ];
 
-export function ThoughtCloud({ card, onClose, onCompare, isCompared }: { card: CreditCard; onClose: () => void; onCompare: () => void; isCompared: boolean }) {
+export function ThoughtCloud({ card, onClose }: { card: CreditCard; onClose: () => void }) {
   const [activeBenefit, setActiveBenefit] = useState<BenefitKey>('cashback');
   const [showTerms, setShowTerms] = useState(false);
   return (
@@ -31,10 +31,10 @@ export function ThoughtCloud({ card, onClose, onCompare, isCompared }: { card: C
         </div>
         <div className="benefit-tabs">{benefitLabels.map(({ key, label }) => <button key={key} className={activeBenefit === key ? 'is-active' : ''} onClick={() => setActiveBenefit(key)}>{label}</button>)}</div>
         <AnimatePresence mode="wait"><motion.div key={activeBenefit} className="benefit-panel" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}><span className="benefit-mark"><Check size={15} /></span><div><p className="eyebrow">{benefitLabels.find((benefit) => benefit.key === activeBenefit)?.label}</p><p>{card.benefits[activeBenefit]}</p></div></motion.div></AnimatePresence>
-        <div className="fee-grid"><div><span>Joining fee</span><strong>{card.joiningFee}</strong></div><div><span>Annual fee</span><strong>{card.annualFee}</strong></div><div><span>Data status</span><strong>{card.status}</strong></div></div>
+        <div className="fee-grid"><div><span>Data status</span><strong>{card.status}</strong></div></div>
         <button className="terms-toggle" onClick={() => setShowTerms(!showTerms)}>Important terms <ChevronDown size={15} className={showTerms ? 'rotate' : ''} /></button>
         <AnimatePresence>{showTerms && <motion.p className="terms-copy" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>Card information is shown for discovery only. Confirm current fees, eligibility, rewards, and terms with the issuing bank before applying.</motion.p>}</AnimatePresence>
-        <div className="cloud-actions"><button className={`secondary-button ${isCompared ? 'is-added' : ''}`} onClick={onCompare}>{isCompared ? 'Added to compare' : 'Add to compare'}</button><button className="primary-button" onClick={onClose}>Keep exploring <span>↗</span></button></div>
+        <div className="cloud-actions"><button className="primary-button" onClick={onClose}>Keep exploring <span>↗</span></button></div>
       </motion.div>
     </motion.div>
   );

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import arrowFinLogo from '@/assets/arrow-fin-logo.png';
 
 interface ArrowFinLogoProps {
   compact?: boolean;
@@ -6,9 +6,15 @@ interface ArrowFinLogoProps {
 
 export function ArrowFinLogo({ compact = false }: ArrowFinLogoProps) {
   return (
-    <div className={`brand-lockup ${compact ? 'brand-lockup--compact' : ''}`} aria-label="ArrowFin home">
-      <span className="brand-mark"><ArrowUpRight size={compact ? 16 : 20} strokeWidth={3} /></span>
-      <span className="brand-name">ARROW<span>FIN</span></span>
+    <div
+      className={`brand-lockup ${compact ? 'brand-lockup--compact' : ''}`}
+      aria-label="ARROW FIN home"
+    >
+      <img
+        src={arrowFinLogo}
+        alt="ARROW FIN"
+        className="brand-logo-img"
+      />
     </div>
   );
 }

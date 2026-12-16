@@ -25,9 +25,9 @@ export function CloudShape({
       <defs>
         <linearGradient id={gradientId} x1="50%" y1="0%" x2="50%" y2="100%">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="58%" stopColor="#FFFDF5" />
-          <stop offset="86%" stopColor="#F8EFCF" />
-          <stop offset="100%" stopColor="#E6C987" />
+          <stop offset="58%" stopColor="#F8FAFF" />
+          <stop offset="86%" stopColor="#EBF2FF" />
+          <stop offset="100%" stopColor="#D6E4FF" />
         </linearGradient>
       </defs>
       <path
@@ -39,7 +39,7 @@ export function CloudShape({
       {/* Soft inner highlight puffs for realistic 3D cloud volume */}
       <ellipse cx="164" cy="96" rx="78" ry="44" fill="rgba(255, 255, 255, 0.72)" />
       <ellipse cx="310" cy="108" rx="74" ry="42" fill="rgba(255, 255, 255, 0.65)" />
-      <ellipse cx="236" cy="138" rx="112" ry="38" fill="rgba(255, 249, 233, 0.55)" />
+      <ellipse cx="236" cy="138" rx="112" ry="38" fill="rgba(243, 247, 255, 0.65)" />
     </svg>
   );
 }

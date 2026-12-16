@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(255, 249, 233, 0.14);
+  background: rgba(16, 27, 61, 0.28);
+  backdrop-filter: blur(4px);
 }
 
 .tc-bubble {
@@ -11,13 +12,13 @@
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.96),
-    rgba(248, 239, 207, 0.92)
+    rgba(243, 247, 255, 0.92)
   );
   border: 2px solid rgba(255, 255, 255, 0.95);
   box-shadow:
     inset 0 2px 5px rgba(255, 255, 255, 0.9),
-    0 10px 22px rgba(181, 138, 54, 0.25),
-    0 0 0 1px rgba(198, 155, 69, 0.28);
+    0 10px 22px rgba(16, 43, 99, 0.16),
+    0 0 0 1px rgba(23, 74, 145, 0.22);
   pointer-events: none;
   z-index: 61;
 }
@@ -35,15 +36,15 @@
   height: 100%;
   pointer-events: none;
   filter:
-    drop-shadow(0 24px 52px rgba(181, 138, 54, 0.26))
-    drop-shadow(0 6px 16px rgba(41, 39, 25, 0.08));
+    drop-shadow(0 24px 52px rgba(16, 43, 99, 0.2))
+    drop-shadow(0 6px 16px rgba(16, 27, 61, 0.08));
 }
 
 .tc-cloud-content {
   position: relative;
   z-index: 2;
   padding: 50px 72px 48px;
-  color: #292719;
+  color: #101B3D;
 }
 
 .tc-close-btn {
@@ -55,18 +56,18 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid rgba(198, 155, 69, 0.32);
+  border: 1px solid rgba(23, 74, 145, 0.24);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: #77715F;
-  box-shadow: 0 4px 10px rgba(41, 39, 25, 0.07);
+  background: rgba(255, 255, 255, 0.94);
+  color: #4B5B7C;
+  box-shadow: 0 4px 10px rgba(16, 27, 61, 0.08);
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .tc-close-btn:hover {
-  border-color: #C69B45;
-  color: #B58A36;
-  background: #FFF5D9;
+  border-color: #174A91;
+  color: #102B63;
+  background: #F3F7FF;
 }
 
 .tc-header-row {
@@ -111,42 +112,14 @@
   font-size: 19px;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  color: #292719;
+  color: #101B3D;
 }
 
 .tc-desc {
   margin: 0;
-  color: #77715F;
+  color: #4B5B7C;
   font-size: 11px;
   line-height: 1.4;
-}
-
-.tc-fees-strip {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.tc-fees-strip > div {
-  padding: 7px 10px;
-  border: 1px solid rgba(198, 155, 69, 0.2);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.72);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-}
-
-.tc-fees-strip span {
-  color: #77715F;
-}
-
-.tc-fees-strip strong {
-  color: #292719;
-  font-weight: 700;
 }
 
 .tc-section {
@@ -155,7 +128,7 @@
   gap: 8px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(198, 155, 69, 0.2);
+  border-top: 1px solid rgba(23, 74, 145, 0.16);
 }
 
 .tc-section-title {
@@ -163,7 +136,7 @@
   align-items: center;
   gap: 5px;
   margin: 0;
-  color: #B58A36;
+  color: #174A91;
   font-family: 'DM Mono', monospace;
   font-size: 9px;
   font-weight: 700;
@@ -179,9 +152,9 @@
 
 .tc-benefit-card {
   padding: 8px 10px;
-  border: 1px solid rgba(198, 155, 69, 0.22);
+  border: 1px solid rgba(23, 74, 145, 0.16);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.86);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -191,13 +164,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #B58A36;
+  color: #174A91;
 }
 
 .tc-benefit-head span {
   font-size: 9px;
   font-weight: 700;
-  color: #77715F;
+  color: #4B5B7C;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -205,7 +178,7 @@
 .tc-benefit-card strong {
   font-size: 11px;
   font-weight: 600;
-  color: #292719;
+  color: #101B3D;
   line-height: 1.35;
 }
 
@@ -214,17 +187,17 @@
   align-items: center;
   gap: 8px;
   padding: 9px 11px;
-  border: 1px solid rgba(198, 155, 69, 0.24);
+  border: 1px solid rgba(23, 74, 145, 0.18);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.74);
-  color: #77715F;
+  background: rgba(255, 255, 255, 0.86);
+  color: #4B5B7C;
   font-size: 11px;
   line-height: 1.45;
 }
 
 .tc-unavailable-note svg {
   flex: 0 0 auto;
-  color: #C69B45;
+  color: #FFB800;
 }
 
 .tc-actions-row {
@@ -256,7 +229,6 @@
     font-size: 16px;
   }
 
-  .tc-fees-strip,
   .tc-benefits-grid {
     grid-template-columns: 1fr;
   }

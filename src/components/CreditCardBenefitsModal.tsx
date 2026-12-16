@@ -17,8 +17,6 @@ import './CreditCardBenefitsModal.css';
 export interface CreditCardBenefitsModalProps {
   card: CreditCard;
   onClose: () => void;
-  onCompare: () => void;
-  isCompared: boolean;
 }
 
 const UNAVAILABLE = 'Information not available';
@@ -37,8 +35,6 @@ function isAvailable(value: string | undefined): value is string {
 export function CreditCardBenefitsModal({
   card,
   onClose,
-  onCompare,
-  isCompared,
 }: CreditCardBenefitsModalProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -186,27 +182,12 @@ export function CreditCardBenefitsModal({
 
           <div className="cc-modal-meta-box">
             <div className="cc-modal-meta-row">
-              <span>Joining fee</span>
-              <strong>{card.joiningFee || UNAVAILABLE}</strong>
-            </div>
-            <div className="cc-modal-meta-row">
-              <span>Annual fee</span>
-              <strong>{card.annualFee || UNAVAILABLE}</strong>
-            </div>
-            <div className="cc-modal-meta-row">
               <span>Status</span>
               <strong>{card.status}</strong>
             </div>
           </div>
 
           <div className="cc-modal-left-actions">
-            <button
-              type="button"
-              className={`secondary-button ${isCompared ? 'is-added' : ''}`}
-              onClick={onCompare}
-            >
-              {isCompared ? 'Added to compare' : 'Add to compare'}
-            </button>
             <button type="button" className="primary-button" onClick={onClose}>
               Back to cards
             </button>
