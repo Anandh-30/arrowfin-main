@@ -481,14 +481,13 @@ function App() {
                   >
                 <div className="fs-carousel-topbar">
                   <div className="fs-carousel-nav-group">
-                    <button type="button" className="fs-back-button" onClick={closeCarousel}>
-                      <ArrowLeft size={15} /> Back to Banner
+                    <button
+                      type="button"
+                      className="fs-back-button"
+                      onClick={currentView === 'cards' ? handleBackToBanks : closeCarousel}
+                    >
+                      <ArrowLeft size={15} /> {currentView === 'cards' ? 'Back to Banks' : 'Back to Banner'}
                     </button>
-                    {currentView === 'cards' && (
-                      <button type="button" className="carousel-back-button" onClick={handleBackToBanks}>
-                        <ArrowLeft size={13} /> Back to Banks
-                      </button>
-                    )}
                   </div>
                   <div className="fs-carousel-status">
                     {currentView === 'banks' ? (
