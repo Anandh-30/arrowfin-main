@@ -1031,7 +1031,6 @@ export function CircularCarousel<T extends CircularCarouselItem>({
                   aria-label={`${item.title || item.alt || `Bank ${index + 1}`}, ${index + 1} of ${count}`}
                 >
                   {tiles.map((tile) => renderTile(item, tile, false))}
-                  {layout.backfaces && tiles.map((tile) => renderTile(item, tile, true))}
                 </div>
               ))}
             </div>

@@ -535,7 +535,7 @@ function App() {
                             captions={false}
                             gap={18}
                             tilt={-5}
-                            curve={1}
+                            curve={0}
                             perspective={2500}
                             autoplay="drift"
                             interval={3}
@@ -574,7 +574,7 @@ function App() {
                             captions={false}
                             gap={18}
                             tilt={-5}
-                            curve={1}
+                            curve={0}
                             perspective={2500}
                             autoplay="drift"
                             interval={3}

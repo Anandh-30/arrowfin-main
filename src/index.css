@@ -1059,6 +1059,21 @@ h2 em {
   box-shadow: none;
 }
 
+.fs-carousel-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 210, 102, 0.38) 0%, rgba(255, 255, 255, 0.16) 45%, transparent 75%);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .fs-carousel-inner {
   min-width: 0;
 }
