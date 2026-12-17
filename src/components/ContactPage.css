@@ -79,13 +79,271 @@
 .cp-hero-illustration {
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
-.cp-chat-svg {
+.cp-support-stage {
+  position: relative;
   width: 100%;
-  max-width: 360px;
-  height: auto;
-  filter: drop-shadow(0 24px 48px rgba(4, 15, 40, 0.35));
+  max-width: 390px;
+  height: 310px;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+}
+
+.cp-support-glow {
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255, 185, 0, 0.2), transparent 58%),
+    radial-gradient(circle at 70% 70%, rgba(23, 105, 210, 0.28), transparent 60%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.cp-support-ring {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 185, 0, 0.28);
+  pointer-events: none;
+}
+
+.cp-orbit-track {
+  position: absolute;
+  width: 290px;
+  height: 290px;
+  transform-style: preserve-3d;
+  animation: cpSupportOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+.cp-orbit-node {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.cp-orbit-node--phone {
+  top: -14px;
+  left: calc(50% - 22px);
+}
+
+.cp-orbit-node--whatsapp {
+  bottom: 24px;
+  right: -6px;
+}
+
+.cp-orbit-node--email {
+  bottom: 24px;
+  left: -6px;
+}
+
+.cp-3d-icon-card {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(12px);
+  color: #FFB900;
+  box-shadow: 0 14px 28px rgba(4, 15, 40, 0.36);
+  animation: cpCounterOrbit 18s linear infinite;
+}
+
+.cp-glass-panel {
+  position: relative;
+  z-index: 3;
+  width: 278px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 26px 52px rgba(4, 15, 40, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: cpPanelFloat 6.5s ease-in-out infinite;
+}
+
+.cp-glass-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cp-glass-agent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.cp-agent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.cp-glass-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 185, 0, 0.2);
+  border: 1px solid rgba(255, 185, 0, 0.45);
+  color: #FFB900;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.cp-glass-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cp-msg {
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.cp-msg--incoming {
+  align-self: flex-start;
+  background: #FFFFFF;
+  color: #101D3A;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 8px 18px rgba(4, 15, 40, 0.16);
+  animation: cpIncomingCycle 6s ease-in-out infinite;
+}
+
+.cp-typing-row {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  animation: cpTypingCycle 6s ease-in-out infinite;
+}
+
+.cp-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  animation: cpDotBounce 1.1s ease-in-out infinite;
+}
+
+.cp-typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.cp-typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.cp-msg--reply {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFB900;
+  color: #08265C;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 10px 22px rgba(255, 185, 0, 0.25);
+  animation: cpReplyCycle 6s ease-in-out infinite;
+}
+
+.cp-reply-check {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #08265C;
+  color: #FFB900;
+  animation: cpCheckPop 6s ease-in-out infinite;
+}
+
+@keyframes cpSupportOrbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes cpCounterOrbit {
+  0% { transform: rotate(0deg) rotateY(-12deg) rotateX(6deg); }
+  50% { transform: rotate(-180deg) rotateY(12deg) rotateX(-6deg); }
+  100% { transform: rotate(-360deg) rotateY(-12deg) rotateX(6deg); }
+}
+
+@keyframes cpPanelFloat {
+  0%, 100% { transform: rotateX(3deg) rotateY(-4deg) translateY(0px); }
+  50% { transform: rotateX(-2deg) rotateY(4deg) translateY(-7px); }
+}
+
+@keyframes cpIncomingCycle {
+  0%, 6% { opacity: 0; transform: translateX(-14px); }
+  16%, 90% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-8px); }
+}
+
+@keyframes cpTypingCycle {
+  0%, 16% { opacity: 0; transform: scale(0.9); }
+  24%, 44% { opacity: 1; transform: scale(1); }
+  52%, 100% { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes cpReplyCycle {
+  0%, 44% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  56%, 90% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes cpCheckPop {
+  0%, 56% { transform: scale(0); }
+  66% { transform: scale(1.18); }
+  72%, 92% { transform: scale(1); }
+  100% { transform: scale(0); }
+}
+
+@keyframes cpDotBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.55; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-orbit-track,
+  .cp-3d-icon-card,
+  .cp-glass-panel,
+  .cp-msg--incoming,
+  .cp-typing-row,
+  .cp-typing-dot,
+  .cp-msg--reply,
+  .cp-reply-check {
+    animation: none !important;
+  }
+
+  .cp-typing-row {
+    display: none;
+  }
 }
 
 /* 2. Contact Information Cards */
@@ -564,6 +822,20 @@
   .cp-hero-inner {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+
+  .cp-support-stage {
+    max-width: 320px;
+    height: 280px;
+  }
+
+  .cp-orbit-track {
+    width: 250px;
+    height: 250px;
+  }
+
+  .cp-glass-panel {
+    width: 248px;
   }
 
   .cp-info-grid {

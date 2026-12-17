@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
@@ -15,6 +16,13 @@ import {
   User,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import {
+  feedbackVariants,
+  sectionRevealVariants,
+  staggerContainerVariants,
+  staggerItemVariants,
+  VIEWPORT_ONCE,
+} from '@/lib/motion';
 import './ContactPage.css';
 
 export interface ContactPageProps {
@@ -196,31 +204,67 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
             </nav>
 
             <span className="cp-eyebrow">GET IN TOUCH</span>
-            <h1>Contact ArrowFin Saidapet</h1>
+            <h1>A Real Person. A Quick Response.</h1>
             <p className="cp-hero-lead">
-              Call, WhatsApp, email or visit ArrowFin Saidapet on Jeenis Road. Or send an enquiry
-              and we will call you back.
+              Have a question or need help with a payment? Reach out to us. Our team is always
+              ready to help.
             </p>
           </div>
 
           <div className="cp-hero-illustration" aria-hidden="true">
-            <svg viewBox="0 0 360 280" fill="none" className="cp-chat-svg">
-              <rect x="24" y="24" width="312" height="232" rx="28" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" />
-              <circle cx="290" cy="64" r="36" fill="rgba(255,185,0,0.16)" />
-              {/* Primary chat bubble */}
-              <rect x="48" y="54" width="214" height="82" rx="18" fill="#FFFFFF" />
-              <circle cx="76" cy="95" r="16" fill="#EAF3FF" />
-              <path d="M70 95h12M76 89v12" stroke="#103B82" strokeWidth="2.4" strokeLinecap="round" />
-              <rect x="104" y="76" width="112" height="10" rx="5" fill="#103B82" />
-              <rect x="104" y="96" width="136" height="8" rx="4" fill="#9BB5DE" />
-              <rect x="104" y="112" width="90" height="8" rx="4" fill="#C7D8F2" />
-              {/* Reply chat bubble */}
-              <rect x="98" y="154" width="214" height="76" rx="18" fill="#FFB900" />
-              <rect x="122" y="176" width="128" height="10" rx="5" fill="#08265C" />
-              <rect x="122" y="196" width="160" height="8" rx="4" fill="rgba(8,38,92,0.55)" />
-              <circle cx="288" cy="192" r="12" fill="#08265C" />
-              <path d="M283 192l3.5 3.5 6.5-7" stroke="#FFB900" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <div className="cp-support-stage">
+              <div className="cp-support-glow" />
+              <div className="cp-support-ring" />
+
+              {/* Orbiting 3D Communication Icons */}
+              <div className="cp-orbit-track">
+                <div className="cp-orbit-node cp-orbit-node--phone">
+                  <div className="cp-3d-icon-card">
+                    <Phone size={18} />
+                  </div>
+                </div>
+                <div className="cp-orbit-node cp-orbit-node--whatsapp">
+                  <div className="cp-3d-icon-card">
+                    <MessageCircle size={18} />
+                  </div>
+                </div>
+                <div className="cp-orbit-node cp-orbit-node--email">
+                  <div className="cp-3d-icon-card">
+                    <Mail size={18} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Central Floating Glassmorphism Message Panel */}
+              <div className="cp-glass-panel">
+                <div className="cp-glass-header">
+                  <div className="cp-glass-agent">
+                    <span className="cp-agent-dot" />
+                    <span>ArrowFin Support</span>
+                  </div>
+                  <span className="cp-glass-badge">LIVE</span>
+                </div>
+
+                <div className="cp-glass-thread">
+                  <div className="cp-msg cp-msg--incoming">
+                    <span>Need help with my bill payment</span>
+                  </div>
+
+                  <div className="cp-typing-row">
+                    <span className="cp-typing-dot" />
+                    <span className="cp-typing-dot" />
+                    <span className="cp-typing-dot" />
+                  </div>
+
+                  <div className="cp-msg cp-msg--reply">
+                    <span>We&apos;re on it! Let&apos;s take care of this for you.</span>
+                    <span className="cp-reply-check">
+                      <CheckCircle2 size={14} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -228,8 +272,14 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
       {/* 2. Contact Information Cards */}
       <section className="cp-section cp-cards-section">
         <div className="cp-container">
-          <div className="cp-info-grid">
-            <div className="cp-info-card">
+          <motion.div
+            className="cp-info-grid"
+            variants={staggerContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+          >
+            <motion.div className="cp-info-card" variants={staggerItemVariants} whileHover={{ y: -3 }}>
               <div className="cp-info-icon">
                 <Phone size={20} />
               </div>
@@ -238,9 +288,9 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
               <a href="tel:+919345852029" className="cp-info-link">
                 Call now <ArrowRight size={14} />
               </a>
-            </div>
+            </motion.div>
 
-            <div className="cp-info-card">
+            <motion.div className="cp-info-card" variants={staggerItemVariants} whileHover={{ y: -3 }}>
               <div className="cp-info-icon">
                 <MessageCircle size={20} />
               </div>
@@ -254,9 +304,9 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
               >
                 Open WhatsApp <ExternalLink size={14} />
               </a>
-            </div>
+            </motion.div>
 
-            <div className="cp-info-card">
+            <motion.div className="cp-info-card" variants={staggerItemVariants} whileHover={{ y: -3 }}>
               <div className="cp-info-icon">
                 <Mail size={20} />
               </div>
@@ -265,17 +315,17 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
               <a href="mailto:Sakthiksfeb12@gmail.com" className="cp-info-link">
                 Send an email <ArrowRight size={14} />
               </a>
-            </div>
+            </motion.div>
 
-            <div className="cp-info-card">
+            <motion.div className="cp-info-card" variants={staggerItemVariants} whileHover={{ y: -3 }}>
               <div className="cp-info-icon">
                 <Clock size={20} />
               </div>
               <h2>Working Hours</h2>
               <p className="cp-info-value">Mon – Sat: 11:00 AM – 8:00 PM</p>
               <span className="cp-info-muted">Sunday: Closed</span>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
@@ -283,7 +333,14 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
       <section className="cp-section cp-main-section">
         <div className="cp-container cp-main-grid">
           {/* 3. Request a Callback Form */}
-          <div className="cp-form-card" id="callback-form">
+          <motion.div
+            className="cp-form-card"
+            id="callback-form"
+            variants={sectionRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+          >
             <h2>Request a callback</h2>
             <p className="cp-form-desc">
               Share a few details and our team will call you back during working hours.
@@ -302,7 +359,13 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                   placeholder="Enter your full name"
                   aria-invalid={Boolean(errors.fullName)}
                 />
-                {errors.fullName && <span className="cp-error">{errors.fullName}</span>}
+                <AnimatePresence>
+                  {errors.fullName && (
+                    <motion.span className="cp-error" variants={feedbackVariants} initial="initial" animate="animate" exit="exit">
+                      {errors.fullName}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div className="cp-field">
@@ -322,7 +385,13 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                     aria-invalid={Boolean(errors.mobile)}
                   />
                 </div>
-                {errors.mobile && <span className="cp-error">{errors.mobile}</span>}
+                <AnimatePresence>
+                  {errors.mobile && (
+                    <motion.span className="cp-error" variants={feedbackVariants} initial="initial" animate="animate" exit="exit">
+                      {errors.mobile}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div className="cp-field">
@@ -337,7 +406,13 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                   placeholder="you@example.com"
                   aria-invalid={Boolean(errors.email)}
                 />
-                {errors.email && <span className="cp-error">{errors.email}</span>}
+                <AnimatePresence>
+                  {errors.email && (
+                    <motion.span className="cp-error" variants={feedbackVariants} initial="initial" animate="animate" exit="exit">
+                      {errors.email}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div className="cp-field">
@@ -357,7 +432,13 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                     </option>
                   ))}
                 </select>
-                {errors.service && <span className="cp-error">{errors.service}</span>}
+                <AnimatePresence>
+                  {errors.service && (
+                    <motion.span className="cp-error" variants={feedbackVariants} initial="initial" animate="animate" exit="exit">
+                      {errors.service}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div className="cp-field">
@@ -391,15 +472,26 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                     email, as described in the Privacy Policy.
                   </span>
                 </label>
-                {errors.consent && <span className="cp-error">{errors.consent}</span>}
+                <AnimatePresence>
+                  {errors.consent && (
+                    <motion.span className="cp-error" variants={feedbackVariants} initial="initial" animate="animate" exit="exit">
+                      {errors.consent}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
+              <AnimatePresence>
               {submitState && (
-                <div
+                <motion.div
                   className={`cp-status-banner ${
                     submitState.type === 'success' ? 'is-success' : 'is-error'
                   }`}
                   role="alert"
+                  variants={feedbackVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
                 >
                   {submitState.type === 'success' ? (
                     <CheckCircle2 size={18} aria-hidden="true" />
@@ -407,18 +499,25 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                     <AlertCircle size={18} aria-hidden="true" />
                   )}
                   <span>{submitState.text}</span>
-                </div>
+                </motion.div>
               )}
+              </AnimatePresence>
 
               <button type="submit" className="primary-button cp-submit-btn" disabled={submitting}>
                 {submitting ? 'Sending...' : 'Send enquiry'}
                 <ArrowRight size={16} />
               </button>
             </form>
-          </div>
+          </motion.div>
 
           {/* 4, 5, 6. Visit Our Branch Card + Areas We Serve + Safety Notice */}
-          <div className="cp-side-stack">
+          <motion.div
+            className="cp-side-stack"
+            variants={sectionRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+          >
             <div className="cp-branch-card" id="branch-card">
               <span className="cp-branch-kicker">Visit our branch</span>
               <h2>ArrowFin, Saidapet</h2>
@@ -495,14 +594,20 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                 <strong>Stay safe:</strong> ArrowFin will never ask for your CVV, PIN or OTP.
               </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* 7. Google Map Section */}
       <section className="cp-section cp-map-section">
         <div className="cp-container">
-          <div className="cp-map-card">
+          <motion.div
+            className="cp-map-card"
+            variants={sectionRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+          >
             <div className="cp-map-frame-wrap">
               <iframe
                 title="ArrowFin Saidapet Branch Location"
@@ -526,7 +631,7 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                 Get directions <ExternalLink size={14} />
               </a>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>

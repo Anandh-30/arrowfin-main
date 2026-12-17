@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion';
 import { MapPin, Mail, MessageCircle, Phone, ShieldAlert, Star } from 'lucide-react';
 import { ArrowFinLogo } from '@/components/ArrowFinLogo';
+import { sectionRevealVariants, VIEWPORT_ONCE } from '@/lib/motion';
 import './Footer.css';
 
 export type SitePage = 'home' | 'contact' | 'help';
@@ -36,7 +38,13 @@ const GOOGLE_MAPS_URL =
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="site-footer">
+    <motion.footer
+      className="site-footer"
+      variants={sectionRevealVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT_ONCE}
+    >
       <div className="footer-inner">
         <div className="footer-grid">
           {/* Column 1 - ArrowFin */}
@@ -217,6 +225,6 @@ export function Footer({ onNavigate }: FooterProps) {
           <span>Designed &amp; developed by Vkomak Technologies.</span>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }
