@@ -120,7 +120,7 @@ const PRESETS: Record<CarouselPreset, PresetConfig> = {
 
 const INTRO_DURATION: Record<CarouselIntro, number> = {
   assemble: 1500,
-  rise: 1400,
+  rise: 1450,
   spin: 1800,
   none: 0,
 };
@@ -233,6 +233,9 @@ interface EngineState {
   shift: number;
   drop: number;
   last: number;
+  hoveredIndex: number | null;
+  selectedIndex: number | undefined;
+  cardScales: number[];
 }
 
 export function CircularCarousel<T extends CircularCarouselItem>({
@@ -315,15 +318,24 @@ export function CircularCarousel<T extends CircularCarouselItem>({
   const cameraRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const wakeRef = useRef<() => void>(() => {});
-  const measureRef = useRef<() => void>(() => {});
+  const wakeRef = useRef<() => void>(() => { });
+  const measureRef = useRef<() => void>(() => { });
   const activeRef = useRef(0);
 
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [clickedIndex, setClickedIndex] = useState<number | undefined>(selectedIndex);
   const readyRef = useRef(false);
   readyRef.current = ready;
+
+  const effectiveSelectedIndex = selectedIndex ?? clickedIndex;
+
+  const activeFrontIndex = active;
+
+  const isFrontHovered = (index: number) =>
+    hoveredIndex === index && index === activeFrontIndex;
 
   const stateRef = useRef<EngineState>({
     angle: 0,
@@ -346,7 +358,19 @@ export function CircularCarousel<T extends CircularCarouselItem>({
     shift: 0,
     drop: 0,
     last: 0,
+    hoveredIndex: null,
+    selectedIndex: effectiveSelectedIndex,
+    cardScales: [],
   });
+
+  useEffect(() => {
+    setClickedIndex(selectedIndex);
+  }, [selectedIndex]);
+
+  useEffect(() => {
+    stateRef.current.selectedIndex = effectiveSelectedIndex;
+    wakeRef.current();
+  }, [effectiveSelectedIndex]);
 
   const resolvedPerspective = layout.inward
     ? radius
@@ -505,24 +529,32 @@ export function CircularCarousel<T extends CircularCarouselItem>({
     measureRef.current = measure;
 
     const introCard = (elapsed: number, landing: number) => {
-      if (!state.intro) return { radiusScale: 1, lift: 0 };
+      if (!state.intro) {
+        return { radiusScale: 1, lift: 0, scale: 1, tiltIn: 0, opacity: 1 };
+      }
       const type = state.intro.type;
       const reach = Math.abs(wrapDeg(landing + state.angle));
       if (type === 'assemble') {
         const delay = (reach / 180) * 420;
         const p = easeOutQuart(clamp((elapsed - delay) / 1080, 0, 1));
-        return { radiusScale: 1 + 0.6 * (1 - p), lift: 0 };
+        return { radiusScale: 1 + 0.6 * (1 - p), lift: 0, scale: 1, tiltIn: 0, opacity: 1 };
       }
       if (type === 'rise') {
-        const delay = (reach / 180) * 480;
-        const p = easeOutQuint(clamp((elapsed - delay) / 900, 0, 1));
-        return { radiusScale: 1, lift: (1 - p) * state.drop };
+        const delay = (reach / 180) * 380;
+        const p = easeOutQuint(clamp((elapsed - delay) / 1020, 0, 1));
+        return {
+          radiusScale: 1 + 0.22 * (1 - p),
+          lift: (1 - p) * (state.drop * 0.26),
+          scale: 0.84 + 0.16 * p,
+          tiltIn: (1 - p) * 14,
+          opacity: clamp(p * 1.45, 0, 1),
+        };
       }
       if (type === 'spin') {
         const p = easeOutQuart(clamp(elapsed / INTRO_DURATION.spin, 0, 1));
-        return { radiusScale: 1 + 0.28 * (1 - p), lift: 0 };
+        return { radiusScale: 1 + 0.28 * (1 - p), lift: 0, scale: 1, tiltIn: 0, opacity: 1 };
       }
-      return { radiusScale: 1, lift: 0 };
+      return { radiusScale: 1, lift: 0, scale: 1, tiltIn: 0, opacity: 1 };
     };
 
     const advance = (s: typeof settingsRef.current, dt: number, now: number): boolean => {
@@ -601,6 +633,28 @@ export function CircularCarousel<T extends CircularCarouselItem>({
         busy = true;
       }
 
+      // Smooth per-card zoom for front-most hovered & selected cards
+      // Hover scale is increased by 50% relative to previous hover scale (1.11 * 1.5 = 1.665)
+      const scaleEase = s.reduced ? 1 : 1 - Math.exp(-dt / 0.16);
+      const frontIndex =
+        s.count > 0
+          ? ((Math.round(-state.angle / s.step) % s.count) + s.count) % s.count || 0
+          : -1;
+      for (let i = 0; i < s.count; i++) {
+        const currentScale = state.cardScales[i] ?? 1;
+        const targetScale =
+          !state.drag && state.hoveredIndex === i && i === frontIndex
+            ? 1.665
+            : state.selectedIndex === i
+              ? 1.04
+              : 1;
+        const nextScale = currentScale + (targetScale - currentScale) * scaleEase;
+        state.cardScales[i] = nextScale;
+        if (Math.abs(targetScale - nextScale) > 0.001) {
+          busy = true;
+        }
+      }
+
       return busy;
     };
 
@@ -615,6 +669,9 @@ export function CircularCarousel<T extends CircularCarouselItem>({
       } else if (state.intro?.type === 'assemble') {
         const p = easeOutQuart(clamp(elapsed / INTRO_DURATION.assemble, 0, 1));
         spinOffset = -32 * state.dir * (1 - p);
+      } else if (state.intro?.type === 'rise') {
+        const p = easeOutQuint(clamp(elapsed / INTRO_DURATION.rise, 0, 1));
+        spinOffset = -24 * state.dir * (1 - p);
       }
 
       const angle = state.angle + spinOffset;
@@ -631,13 +688,29 @@ export function CircularCarousel<T extends CircularCarouselItem>({
         ring.style.transform = `rotateY(${angle}deg)`;
       }
 
+      const frontIndex =
+        s.count > 0
+          ? ((Math.round(-angle / s.step) % s.count) + s.count) % s.count || 0
+          : -1;
+
+      if (state.hoveredIndex !== null && state.hoveredIndex !== frontIndex) {
+        state.hoveredIndex = null;
+        setHoveredIndex(null);
+      }
+
       for (let index = 0; index < s.count; index++) {
         const card = cardRefs.current[index];
         if (!card) continue;
 
         const base = index * s.step;
+        const world = wrapDeg(base + angle);
+        const facing = Math.cos(world * DEG_TO_RAD);
+        const isFront = index === frontIndex;
+        const isHoveredFront = isFront && state.hoveredIndex === index;
         const mod = introCard(elapsed, base);
-        const r = R * mod.radiusScale;
+        const interactiveScale = state.cardScales[index] ?? 1;
+        const zoomBoost = clamp((interactiveScale - 1) / 0.665, 0, 1);
+        const r = R * mod.radiusScale + zoomBoost * 56;
         let transform: string;
 
         if (s.axis === 'x') {
@@ -652,10 +725,28 @@ export function CircularCarousel<T extends CircularCarouselItem>({
           transform +=
             s.axis === 'x' ? ` translateX(${mod.lift}px)` : ` translateY(${mod.lift}px)`;
         }
+        if (mod.tiltIn) {
+          transform += ` rotateX(${mod.tiltIn.toFixed(2)}deg)`;
+        }
+        const finalScale = mod.scale * interactiveScale;
+        if (Math.abs(finalScale - 1) > 0.0005) {
+          transform += ` scale(${finalScale.toFixed(4)})`;
+        }
         card.style.transform = transform;
+        card.style.opacity = mod.opacity < 0.999 ? mod.opacity.toFixed(3) : '';
+        card.style.zIndex = isHoveredFront
+          ? '120'
+          : isFront
+            ? '100'
+            : String(Math.max(1, Math.round((facing + 1) * 40)));
+        if (facing <= 0.15 && !isFront) {
+          card.style.pointerEvents = 'none';
+          card.setAttribute('data-rear', 'true');
+        } else {
+          card.style.pointerEvents = 'auto';
+          card.removeAttribute('data-rear');
+        }
 
-        const world = wrapDeg(base + angle);
-        const facing = Math.cos(world * DEG_TO_RAD);
         if (s.layout.inward) {
           card.style.visibility = Math.abs(world) > 86 ? 'hidden' : '';
         }
@@ -900,8 +991,31 @@ export function CircularCarousel<T extends CircularCarouselItem>({
     if (event.pointerType === 'mouse') {
       state.hover = false;
       state.pointer.inside = false;
+      state.hoveredIndex = null;
+      setHoveredIndex(null);
     }
     wakeRef.current();
+  };
+
+  const handleCardEnter = (index: number) => {
+    const state = stateRef.current;
+    const s = settingsRef.current;
+    const frontIndex =
+      s.count > 0
+        ? ((Math.round(-state.angle / s.step) % s.count) + s.count) % s.count || 0
+        : -1;
+    if (index !== frontIndex || state.drag) return;
+    state.hoveredIndex = index;
+    setHoveredIndex(index);
+    wakeRef.current();
+  };
+
+  const handleCardLeave = (index: number) => {
+    if (stateRef.current.hoveredIndex === index) {
+      stateRef.current.hoveredIndex = null;
+      setHoveredIndex(null);
+      wakeRef.current();
+    }
   };
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -915,6 +1029,8 @@ export function CircularCarousel<T extends CircularCarouselItem>({
     if (!card) return;
     const index = Number(card.getAttribute('data-cc-index'));
     if (Number.isNaN(index) || !items[index]) return;
+    setClickedIndex(index);
+    state.selectedIndex = index;
     if (focusOnClick) focusIndex(index);
     onItemClick?.(items[index], index, card);
   };
@@ -1017,22 +1133,40 @@ export function CircularCarousel<T extends CircularCarouselItem>({
         <div ref={stageRef} className="circular-carousel__stage">
           <div ref={cameraRef} className="circular-carousel__camera">
             <div ref={ringRef} className="circular-carousel__ring">
-              {items.map((item, index) => (
-                <div
-                  key={item.id ?? index}
-                  ref={(el) => {
-                    cardRefs.current[index] = el;
-                  }}
-                  className="circular-carousel__card"
-                  data-cc-index={index}
-                  data-selected={selectedIndex === index ? 'true' : undefined}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${item.title || item.alt || `Bank ${index + 1}`}, ${index + 1} of ${count}`}
-                >
-                  {tiles.map((tile) => renderTile(item, tile, false))}
-                </div>
-              ))}
+              {items.map((item, index) => {
+                const isSelected = effectiveSelectedIndex === index;
+                const isHovered = isFrontHovered(index);
+                return (
+                  <div
+                    key={item.id ?? index}
+                    ref={(el) => {
+                      cardRefs.current[index] = el;
+                    }}
+                    className="circular-carousel__card"
+                    data-cc-index={index}
+                    data-selected={isSelected ? 'true' : undefined}
+                    data-hovered={isHovered ? 'true' : undefined}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${item.title || item.alt || `Bank ${index + 1}`}, ${index + 1} of ${count}`}
+                    onPointerEnter={() => handleCardEnter(index)}
+                    onPointerLeave={() => handleCardLeave(index)}
+                  >
+                    {tiles.map((tile) => renderTile(item, tile, false))}
+                    <span
+                      className={`circular-carousel__selected-label${isHovered ? ' is-visible' : ''}`}
+                      style={{
+                        top: cardH / 2 - 20,
+                        left: -cardW / 2 + 17,
+                        width: cardW - 34,
+                      }}
+                      aria-hidden={!isHovered}
+                    >
+                      SELECTED BANK
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

@@ -144,7 +144,7 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
     if (!endpoint) {
       setSubmitState({
         type: 'error',
-        text: 'Online enquiry submission is not connected to a backend service yet. Please call +91 93458 52029, message us on WhatsApp, or email Sakthiksfeb12@gmail.com directly.',
+        text: 'Online enquiry submission is not connected to a backend service yet. Please call +91 93458 52029, message us on WhatsApp, or email arrowfin.chennai@gmail.com directly.',
       });
       return;
     }
@@ -311,8 +311,8 @@ export function ContactPage({ onGoHome, initialService = '' }: ContactPageProps)
                 <Mail size={20} />
               </div>
               <h2>Email</h2>
-              <p className="cp-info-value">Sakthiksfeb12@gmail.com</p>
-              <a href="mailto:Sakthiksfeb12@gmail.com" className="cp-info-link">
+              <p className="cp-info-value">arrowfin.chennai@gmail.com</p>
+              <a href="mailto:arrowfin.chennai@gmail.com" className="cp-info-link">
                 Send an email <ArrowRight size={14} />
               </a>
             </motion.div>

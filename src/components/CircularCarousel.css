@@ -32,6 +32,7 @@
 .circular-carousel__view {
   position: absolute;
   inset: 0;
+  overflow: visible;
 }
 
 .circular-carousel[data-shape='wheel'] .circular-carousel__view {
@@ -50,6 +51,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   opacity: 0;
   transition: opacity 0.45s ease;
 }
@@ -80,15 +82,27 @@
 .circular-carousel__card {
   cursor: pointer;
   filter: drop-shadow(0 20px 36px rgba(4, 15, 40, 0.35));
-  transition: filter 0.28s ease, transform 0.28s ease;
+  transition: filter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.circular-carousel__card:hover {
-  filter: drop-shadow(0 24px 44px rgba(23, 105, 210, 0.42));
+.circular-carousel__card[data-rear='true'] {
+  pointer-events: none;
+}
+
+.circular-carousel__card[data-hovered='true'] {
+  filter: brightness(1.04) drop-shadow(0 28px 52px rgba(23, 105, 210, 0.44)) drop-shadow(0 8px 24px rgba(255, 201, 40, 0.28));
+}
+
+.circular-carousel__card[data-hovered='true'] .circular-carousel__frame {
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 12px rgba(255, 185, 0, 0.22),
+    0 24px 48px rgba(4, 15, 40, 0.36),
+    0 10px 30px rgba(255, 185, 0, 0.26);
 }
 
 .circular-carousel__card[data-selected='true'] {
-  transform: scale(1.04);
   filter: drop-shadow(0 26px 50px rgba(255, 185, 0, 0.34));
 }
 
@@ -99,6 +113,50 @@
     inset 0 -2px 10px rgba(255, 185, 0, 0.28),
     0 22px 44px rgba(4, 15, 40, 0.34),
     0 10px 28px rgba(255, 185, 0, 0.28);
+}
+
+.circular-carousel__selected-label {
+  position: absolute;
+  text-align: right;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: rgba(15, 35, 75, 0.62);
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 3px, 2px);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.circular-carousel__selected-label.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 2px);
+}
+
+/* Credit Cards-only mode: remove outer container box, borders, and extra frames */
+.circular-carousel--cards-only .circular-carousel__frame,
+.circular-carousel--cards-only .circular-carousel__card[data-hovered='true'] .circular-carousel__frame,
+.circular-carousel--cards-only .circular-carousel__card[data-selected='true'] .circular-carousel__frame {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+}
+
+.circular-carousel--cards-only .circular-carousel__selected-label {
+  display: none;
 }
 
 .circular-carousel__tile {
@@ -219,7 +277,7 @@
   transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.circular-carousel__reel > span {
+.circular-carousel__reel>span {
   height: 1em;
 }
 
@@ -237,6 +295,7 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -247,6 +306,7 @@
   from {
     opacity: 1;
   }
+
   to {
     opacity: 0;
   }
@@ -256,6 +316,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -274,6 +335,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .circular-carousel__stage,
   .circular-carousel__reel {
     transition: none;

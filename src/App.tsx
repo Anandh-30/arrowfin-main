@@ -1,11 +1,11 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Award, BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Compass, CreditCard, FileText, HeartHandshake, LayoutGrid, Menu, MessageCircle, Minus, MousePointerClick, Plus, Receipt, Search, ShieldCheck, SlidersHorizontal, Smile, Sparkles, Wifi, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ClipboardList, Compass, CreditCard, FileText, HeartHandshake, LayoutGrid, Menu, MessageCircle, Minus, MousePointerClick, Plus, Receipt, Search, ShieldCheck, Smile, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowFinIntroLogo } from '@/components/ArrowFinIntroLogo';
 import { ArrowFinLogo } from '@/components/ArrowFinLogo';
 import CircularCarousel, { type CircularCarouselItem } from '@/components/CircularCarousel';
 import { ContactPage } from '@/components/ContactPage';
 import { Footer, type SitePage } from '@/components/Footer';
-import { HelpPage } from '@/components/HelpPage';
 import { ThoughtCloudModal } from '@/components/ThoughtCloudModal';
 import { createBankCardSvg, createCreditCardSvg } from '@/data/bankVisuals';
 import { banks } from '@/data/creditCards';
@@ -34,54 +34,48 @@ function App() {
     if (window.location.pathname === '/contact' || window.location.hash === '#contact-us') {
       return 'contact';
     }
-    if (window.location.pathname === '/help' || window.location.hash === '#help') {
-      return 'help';
-    }
     return 'home';
   });
   const [preselectedService, setPreselectedService] = useState('');
-  const [discoveryPhase, setDiscoveryPhase] = useState<'idle' | 'transitioning' | 'carousel'>('idle');
-  const transitionTimerRef = useRef<number | null>(null);
+  const [introStage, setIntroStage] = useState<'intro' | 'logo' | 'fadeOut' | 'bankCarousel'>(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'bankCarousel'
+      : 'intro'
+  );
   const activeBank = banks[activeBankIndex];
 
-  const clearTransitionTimer = () => {
-    if (transitionTimerRef.current !== null) {
-      window.clearTimeout(transitionTimerRef.current);
-      transitionTimerRef.current = null;
+  useEffect(() => {
+    if (activePage !== 'home' || introStage === 'bankCarousel') return;
+
+    if (introStage === 'intro') {
+      const timer = window.setTimeout(() => setIntroStage('logo'), 2080);
+      return () => window.clearTimeout(timer);
     }
-  };
+
+    if (introStage === 'logo') {
+      const timer = window.setTimeout(() => setIntroStage('fadeOut'), 2020);
+      return () => window.clearTimeout(timer);
+    }
+
+    const timer = window.setTimeout(() => setIntroStage('bankCarousel'), 720);
+    return () => window.clearTimeout(timer);
+  }, [activePage, introStage]);
 
   useEffect(() => {
     const syncRouteFromLocation = () => {
       const hash = window.location.hash;
       if (hash === '#contact-us' || window.location.pathname === '/contact') {
-        clearTransitionTimer();
-        setDiscoveryPhase('idle');
         setActivePage('contact');
-      } else if (hash === '#help' || window.location.pathname === '/help') {
-        clearTransitionTimer();
-        setDiscoveryPhase('idle');
-        setActivePage('help');
       } else {
         setActivePage('home');
-        if (hash === '#credit-card-discovery') {
-          setCurrentView('banks');
-          setActiveBankIndex(0);
-          setFocusedCardIndex(0);
-          setActiveCard(null);
-          setCardAnchorEl(null);
-          setDiscoveryPhase('carousel');
-        } else {
-          clearTransitionTimer();
-          setDiscoveryPhase('idle');
-          const targetId = hash.replace(/^#/, '');
-          if (targetId && targetId !== 'top') {
-            requestAnimationFrame(() => {
-              setTimeout(() => {
-                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 60);
-            });
-          }
+        const targetId = hash.replace(/^#/, '');
+        if (targetId && targetId !== 'top' && targetId !== 'credit-card-discovery') {
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+          });
         }
       }
     };
@@ -90,92 +84,13 @@ function App() {
     window.addEventListener('hashchange', syncRouteFromLocation);
     window.addEventListener('popstate', syncRouteFromLocation);
     return () => {
-      clearTransitionTimer();
       window.removeEventListener('hashchange', syncRouteFromLocation);
       window.removeEventListener('popstate', syncRouteFromLocation);
     };
   }, []);
 
-  const openCarousel = () => {
-    clearTransitionTimer();
-    setActivePage('home');
-    setCurrentView('banks');
-    setActiveBankIndex(0);
-    setFocusedCardIndex(0);
-    setActiveCard(null);
-    setCardAnchorEl(null);
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      setDiscoveryPhase('carousel');
-      if (window.location.hash !== '#credit-card-discovery') {
-        window.history.pushState({ carouselOpen: true }, '', '#credit-card-discovery');
-      }
-      return;
-    }
-
-    setDiscoveryPhase('transitioning');
-    if (window.location.hash !== '#credit-card-discovery') {
-      window.history.pushState({ carouselOpen: true }, '', '#credit-card-discovery');
-    }
-
-    transitionTimerRef.current = window.setTimeout(() => {
-      transitionTimerRef.current = null;
-      setDiscoveryPhase('carousel');
-    }, 2400);
-  };
-
-  const closeCarousel = () => {
-    clearTransitionTimer();
-    setDiscoveryPhase('idle');
-    setCurrentView('banks');
-    setActiveBankIndex(0);
-    setFocusedCardIndex(0);
-    setActiveCard(null);
-    setCardAnchorEl(null);
-    if (window.location.hash === '#credit-card-discovery') {
-      window.history.pushState(null, '', '#top');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    if (discoveryPhase !== 'carousel' || activeCard !== null) return;
-
-    const startScrollY = window.scrollY;
-    const openedAt = Date.now();
-    let hasClosed = false;
-    const SCROLL_CLOSE_THRESHOLD = 140;
-
-    const handleScroll = () => {
-      if (hasClosed) return;
-      if (Date.now() - openedAt < 250) return;
-
-      if (window.scrollY - startScrollY >= SCROLL_CLOSE_THRESHOLD) {
-        hasClosed = true;
-        clearTransitionTimer();
-        setDiscoveryPhase('idle');
-        setCurrentView('banks');
-        setActiveBankIndex(0);
-        setFocusedCardIndex(0);
-        setActiveCard(null);
-        setCardAnchorEl(null);
-        if (window.location.hash === '#credit-card-discovery') {
-          window.history.replaceState(null, '', '#top');
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [discoveryPhase, activeCard]);
-
   const navigateTo = (page: SitePage, sectionId?: string, service?: string) => {
-    clearTransitionTimer();
     setMobileMenuOpen(false);
-    setDiscoveryPhase('idle');
     if (service !== undefined) {
       setPreselectedService(service);
     }
@@ -184,10 +99,6 @@ function App() {
     if (page === 'contact') {
       if (window.location.hash !== '#contact-us') {
         window.history.pushState(null, '', '#contact-us');
-      }
-    } else if (page === 'help') {
-      if (window.location.hash !== '#help') {
-        window.history.pushState(null, '', '#help');
       }
     } else {
       const targetHash = sectionId ? `#${sectionId}` : '#top';
@@ -253,22 +164,6 @@ function App() {
     setActiveCard(card);
   };
 
-  const handlePrevItem = () => {
-    if (currentView === 'banks') {
-      setActiveBankIndex((prev) => (prev - 1 + banks.length) % banks.length);
-    } else if (activeBank.cards.length > 0) {
-      setFocusedCardIndex((prev) => (prev - 1 + activeBank.cards.length) % activeBank.cards.length);
-    }
-  };
-
-  const handleNextItem = () => {
-    if (currentView === 'banks') {
-      setActiveBankIndex((prev) => (prev + 1) % banks.length);
-    } else if (activeBank.cards.length > 0) {
-      setFocusedCardIndex((prev) => (prev + 1) % activeBank.cards.length);
-    }
-  };
-
   return (
     <MotionConfig reducedMotion="user">
     <div className="app-shell">
@@ -283,10 +178,6 @@ function App() {
           <button onClick={() => navigateTo('home', 'top')}>Cards</button>
           <button onClick={() => navigateTo('home', 'how-it-works')}>How it works</button>
           <button onClick={() => navigateTo('home', 'why-arrowfin')}>Why ArrowFin</button>
-          <button className={activePage === 'help' ? 'is-active' : ''} onClick={() => navigateTo('help')}>
-            Help
-            {activePage === 'help' && <motion.span layoutId="nav-active-pill" className="nav-active-indicator" />}
-          </button>
           <button className={activePage === 'contact' ? 'is-active' : ''} onClick={() => navigateTo('contact')}>
             Contact
             {activePage === 'contact' && <motion.span layoutId="nav-active-pill" className="nav-active-indicator" />}
@@ -310,17 +201,6 @@ function App() {
             initialService={preselectedService}
           />
         </motion.main>
-      ) : activePage === 'help' ? (
-        <motion.main
-          id="top"
-          key="page-help"
-          variants={pageTransitionVariants}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-        >
-          <HelpPage onNavigate={navigateTo} />
-        </motion.main>
       ) : (
       <motion.main
         id="top"
@@ -330,164 +210,39 @@ function App() {
         animate="animate"
         exit="exit"
       >
-        {discoveryPhase === 'idle' ? (
-        <section className="hero-section">
-          <div className="hero-orbit hero-orbit--one" /><div className="hero-orbit hero-orbit--two" />
-          <svg className="hero-arrow-accents" viewBox="0 0 1440 760" fill="none" aria-hidden="true">
-            <path d="M-40 620 C 320 560, 620 390, 980 150" stroke="url(#heroGoldLine)" strokeWidth="2" strokeDasharray="6 8" opacity="0.55" />
-            <path d="M956 144 L986 146 L976 175" stroke="#FFB900" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
-            <path d="M120 740 C 520 660, 880 480, 1340 190" stroke="url(#heroGoldLine)" strokeWidth="1.5" opacity="0.35" />
-            <defs>
-              <linearGradient id="heroGoldLine" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#FFB900" stopOpacity="0" />
-                <stop offset="55%" stopColor="#FFB900" stopOpacity="0.65" />
-                <stop offset="100%" stopColor="#FFB900" stopOpacity="0.95" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div className="hero-copy">
-            <motion.div className="eyebrow eyebrow-pill" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}><span className="eyebrow-dot" /> CREDIT CARD DISCOVERY</motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>Find the credit card<br /><span>that fits your lifestyle.</span></motion.h1>
-            <motion.p className="hero-lead" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26 }}>Compare banks, explore card benefits and discover the right card for your needs.</motion.p>
-            <motion.div className="hero-actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.34 }}>
-              <button type="button" className="primary-button hero-primary-btn" onClick={openCarousel}>
-                Explore Credit Cards <ArrowRight size={16} />
-              </button>
-              <span className="hero-secondary-note">Discover cards from leading banks.</span>
-            </motion.div>
-            <div className="hero-proof">
-              <span><CheckCircle2 size={15} /> Transparent card details</span>
-              <span><ShieldCheck size={15} /> Verified bank information</span>
-              <span><Sparkles size={15} /> Explore available benefits</span>
-            </div>
-          </div>
+        <section
+          className="discovery-stage-section"
+          aria-label="ArrowFin credit card discovery"
+        >
+          {introStage !== 'bankCarousel' && (
+            <ArrowFinIntroLogo fadingOut={introStage === 'fadeOut'} />
+          )}
 
-          <div className="hero-illustration-wrap" aria-hidden="true">
-            <div className="hero-card-stage">
-              <div className="hero-stage-glow" />
-              <div className="hero-stage-ring" />
-
-              {/* Back Frosted Glass Card */}
-              <div className="hero-3d-card hero-3d-card--back">
-                <div className="hero-card-top">
-                  <span className="hero-chip hero-chip--subtle" />
-                  <span className="hero-card-tier">TRAVEL</span>
-                </div>
-                <div className="hero-card-digits">•••• &nbsp;•••• &nbsp;•••• &nbsp;1904</div>
-              </div>
-
-              {/* Middle Teal-Navy Card */}
-              <div className="hero-3d-card hero-3d-card--mid">
-                <div className="hero-card-top">
-                  <span className="hero-chip" />
-                  <Wifi size={16} className="hero-contactless" />
-                </div>
-                <div className="hero-card-bottom">
-                  <span className="hero-card-tier">REWARDS</span>
-                  <div className="hero-card-digits">•••• &nbsp;•••• &nbsp;•••• &nbsp;7310</div>
-                </div>
-              </div>
-
-              {/* Front Flagship 3D Card */}
-              <div className="hero-3d-card hero-3d-card--front">
-                <div className="hero-card-sheen" />
-                <div className="hero-card-top">
-                  <span className="hero-chip" />
-                  <Wifi size={18} className="hero-contactless" />
-                </div>
-                <div className="hero-card-mid">
-                  <span className="hero-card-brand">ARROW FIN</span>
-                  <div className="hero-card-digits">•••• &nbsp;•••• &nbsp;•••• &nbsp;4829</div>
-                </div>
-                <div className="hero-card-bottom">
-                  <span className="hero-card-tier">SIGNATURE</span>
-                  <div className="hero-card-circles">
-                    <span className="circle-gold" />
-                    <span className="circle-white" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Small Banking Visual Badges */}
-              <div className="hero-float-badge hero-float-badge--top">
-                <ShieldCheck size={14} />
-                <span>Verified</span>
-              </div>
-              <div className="hero-float-badge hero-float-badge--bottom">
-                <Sparkles size={14} />
-                <span>Benefits</span>
-              </div>
-            </div>
-          </div>
-          <div className="hero-bottomline"><span>ArrowFin / Card discovery platform</span><span>Scroll to explore <ArrowRight size={14} /></span></div>
-        </section>
-        ) : (
-            <section
-              className="discovery-stage-section"
-              aria-label="Bank discovery carousel"
+          {(introStage === 'fadeOut' || introStage === 'bankCarousel') && (
+            <motion.div
+              key="carousel-stage"
+              className={`fs-carousel-container${currentView === 'cards' ? ' fs-carousel-container--cards' : ''}`}
+              initial={{ opacity: 0, scale: 0.93, filter: 'blur(10px)' }}
+              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              transition={{ duration: 0.72, ease: EASE_PREMIUM }}
             >
-              <AnimatePresence mode="wait">
-                {discoveryPhase === 'transitioning' ? (
-                  <motion.div
-                    key="orbit-transition"
-                    className="cc-orbit-transition"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, scale: 1.08 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div className="cc-orbit-stage" aria-hidden="true">
-                      <div className="cc-3d-ambient" />
-                      {[
-                        { cls: 'cc-3d-card--1', brand: 'ARROW FIN', tier: 'SIGNATURE', num: '•••• 4829' },
-                        { cls: 'cc-3d-card--2', brand: 'ARROW FIN', tier: 'PLATINUM', num: '•••• 7310' },
-                        { cls: 'cc-3d-card--3', brand: 'ARROW FIN', tier: 'REWARDS', num: '•••• 1904' },
-                        { cls: 'cc-3d-card--4', brand: 'ARROW FIN', tier: 'SELECT', num: '•••• 6521' },
-                      ].map((c) => (
-                        <div key={c.cls} className={`cc-3d-card-slot ${c.cls}`}>
-                          <div className="cc-3d-card">
-                            <div className="cc-3d-face cc-3d-face--front">
-                              <span className="cc-3d-sheen" />
-                              <div className="cc-3d-top">
-                                <span className="cc-orbit-chip" />
-                                <small>{c.tier}</small>
-                              </div>
-                              <div className="cc-3d-bottom">
-                                <span className="cc-3d-brand">{c.brand}</span>
-                                <span className="cc-3d-num">{c.num}</span>
-                              </div>
-                            </div>
-                            <div className="cc-3d-face cc-3d-face--back">
-                              <div className="cc-3d-magstripe" />
-                              <div className="cc-3d-sigstrip">
-                                <span>ARROW FIN</span>
-                                <small>VERIFIED</small>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="cc-orbit-caption">Preparing credit card showcase…</p>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="carousel-stage"
-                    className="fs-carousel-container"
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                <div className="fs-carousel-topbar">
+                <motion.div
+                  className="fs-carousel-topbar"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.56, delay: 0.16, ease: EASE_PREMIUM }}
+                >
                   <div className="fs-carousel-nav-group">
-                    <button
-                      type="button"
-                      className="fs-back-button"
-                      onClick={currentView === 'cards' ? handleBackToBanks : closeCarousel}
-                    >
-                      <ArrowLeft size={15} /> {currentView === 'cards' ? 'Back to Banks' : 'Back to Banner'}
-                    </button>
+                    {currentView === 'cards' && (
+                      <button
+                        type="button"
+                        className="fs-back-button"
+                        onClick={handleBackToBanks}
+                      >
+                        <ArrowLeft size={13} strokeWidth={1.9} className="fs-back-button__icon" />
+                        <span>Switch Bank</span>
+                      </button>
+                    )}
                   </div>
                   <div className="fs-carousel-status">
                     {currentView === 'banks' ? (
@@ -503,18 +258,9 @@ function App() {
                       </>
                     )}
                   </div>
-                </div>
+                </motion.div>
 
                 <div className="fs-carousel-stage">
-                  <button
-                    type="button"
-                    className="fs-arrow-btn fs-arrow-btn--prev"
-                    onClick={handlePrevItem}
-                    aria-label="Previous"
-                  >
-                    <ChevronLeft size={22} />
-                  </button>
-
                   <div className="fs-carousel-inner">
                     <AnimatePresence mode="wait">
                       {currentView === 'banks' ? (
@@ -565,11 +311,12 @@ function App() {
                           transition={{ duration: 0.28 }}
                         >
                           <CircularCarousel
+                            className="circular-carousel--cards-only"
                             items={carouselCards}
                             preset="cylinder"
                             intro="rise"
-                            cardWidth={220}
-                            aspectRatio={1}
+                            cardWidth={280}
+                            aspectRatio={372 / 212}
                             speed={14}
                             captions={false}
                             gap={18}
@@ -588,8 +335,8 @@ function App() {
                             stretch={0.5}
                             fadeColor="transparent"
                             depthFade={0}
-                            innerShade={0.12}
-                            cornerRadius={12}
+                            innerShade={0}
+                            cornerRadius={14}
                             selectedIndex={focusedCardIndex}
                             onChange={(index) => setFocusedCardIndex(index)}
                             onItemClick={(_, index, anchorEl) => handleSelectCard(index, anchorEl)}
@@ -614,35 +361,29 @@ function App() {
                       )}
                     </AnimatePresence>
                   </div>
-
-                  <button
-                    type="button"
-                    className="fs-arrow-btn fs-arrow-btn--next"
-                    onClick={handleNextItem}
-                    aria-label="Next"
-                  >
-                    <ChevronRight size={22} />
-                  </button>
                 </div>
 
-                <div className="carousel-caption fs-carousel-caption">
-                  <div>
-                    <span className="eyebrow">{currentView === 'banks' ? 'Selected bank' : `${activeBank.name} cards`}</span>
-                    <strong>{currentView === 'banks' ? activeBank.name : activeBank.cards[focusedCardIndex]?.name ?? activeBank.name}</strong>
-                  </div>
-                  {currentView === 'cards' && (
+                {currentView === 'cards' && (
+                  <motion.div
+                    className="carousel-caption fs-carousel-caption"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.56, delay: 0.36, ease: EASE_PREMIUM }}
+                  >
+                    <div>
+                      <span className="eyebrow">{`${activeBank.name} cards`}</span>
+                      <strong>{activeBank.cards[focusedCardIndex]?.name ?? activeBank.name}</strong>
+                    </div>
                     <p>
                       {activeBank.cards.length
                         ? 'Click any card to view full benefits, fees & eligibility'
                         : 'Return to banks to explore other issuers'}
                     </p>
-                  )}
-                </div>
                   </motion.div>
                 )}
-              </AnimatePresence>
-            </section>
-        )}
+              </motion.div>
+            )}
+        </section>
 
         <motion.section
           className="signal-strip"
@@ -663,7 +404,7 @@ function App() {
             viewport={VIEWPORT_ONCE}
           >
             <span className="eyebrow"><span className="eyebrow-line" /> Platform highlights</span>
-            <h2>Built for modern<br /><em>financial clarity.</em></h2>
+            <h2>Build for Your Own<br /><em>Clarity</em></h2>
             <p>Everything you need to discover, evaluate, and shortlist the right credit card with confidence.</p>
           </motion.div>
           <motion.div
@@ -673,25 +414,152 @@ function App() {
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
           >
-            <motion.div className="feature-card" variants={staggerItemVariants} whileHover={{ y: -4, rotateX: 1.5, rotateY: -1.5 }}>
-              <div className="feature-icon-wrap"><Compass size={22} /><span className="feature-gold-dot" /></div>
-              <h3>Smart Card Discovery</h3>
-              <p>Navigate leading banks and curated card portfolios through an intuitive 3D discovery stage.</p>
+            <motion.div
+              className="feature-card"
+              variants={staggerItemVariants}
+              whileHover={{ y: -4, rotateX: 1.5, rotateY: -1.5 }}
+              role="button"
+              tabIndex={0}
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                setIntroStage('bankCarousel');
+                setCurrentView('banks');
+                setActiveCard(null);
+                setCardAnchorEl(null);
+                navigateTo('home', 'top');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIntroStage('bankCarousel');
+                  setCurrentView('banks');
+                  setActiveCard(null);
+                  setCardAnchorEl(null);
+                  navigateTo('home', 'top');
+                }
+              }}
+            >
+              <div className="feature-icon-wrap feature-icon-wrap--bulb">
+                <svg
+                  className="feature-icon feature-icon--bulb"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <g className="af-bulb-rays">
+                    <line x1="12" y1="0.8" x2="12" y2="2.6" />
+                    <line x1="4.4" y1="4.2" x2="5.7" y2="5.5" />
+                    <line x1="19.6" y1="4.2" x2="18.3" y2="5.5" />
+                    <line x1="2.2" y1="10.2" x2="3.9" y2="10.2" />
+                    <line x1="20.1" y1="10.2" x2="21.8" y2="10.2" />
+                  </g>
+                  <path
+                    className="af-bulb-glass"
+                    d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"
+                  />
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                </svg>
+                <span className="feature-gold-dot" />
+              </div>
+              <h3>Know What Card You Are Using</h3>
+              <p>We urge you to go through the card gallery above and understand what credit card you are using.</p>
             </motion.div>
             <motion.div className="feature-card" variants={staggerItemVariants} whileHover={{ y: -4, rotateX: 1.5, rotateY: -1.5 }}>
-              <div className="feature-icon-wrap"><Award size={22} /><span className="feature-gold-dot" /></div>
-              <h3>Exclusive Benefits</h3>
-              <p>Surface cashback, travel lounge access, and reward structures clearly before you apply.</p>
+              <div className="feature-icon-wrap feature-icon-wrap--question">
+                <svg
+                  className="feature-icon feature-icon--question"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle className="af-q-ring" cx="12" cy="12" r="10" pathLength="1" />
+                  <path className="af-q-curve" d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" pathLength="1" />
+                  <path className="af-q-dot" d="M12 17h.01" pathLength="1" />
+                </svg>
+                <span className="feature-gold-dot" />
+              </div>
+              <h3>Do You Know?</h3>
+              <p>By using your credit card properly, you can avoid the chance of becoming a customer defaulter.</p>
             </motion.div>
             <motion.div className="feature-card" variants={staggerItemVariants} whileHover={{ y: -4, rotateX: 1.5, rotateY: -1.5 }}>
-              <div className="feature-icon-wrap"><SlidersHorizontal size={22} /><span className="feature-gold-dot" /></div>
-              <h3>Lifestyle Matching</h3>
-              <p>Explore cards organized around everyday spending, travel privileges, and financial goals.</p>
+              <div className="feature-icon-wrap feature-icon-wrap--alert">
+                <svg
+                  className="feature-icon feature-icon--alert"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle className="af-alert-ring" cx="12" cy="12" r="10" pathLength="1" />
+                  <line className="af-alert-stem" x1="12" y1="8" x2="12" y2="12" pathLength="1" />
+                  <line className="af-alert-dot" x1="12" y1="16" x2="12.01" y2="16" pathLength="1" />
+                </svg>
+                <span className="feature-gold-dot" />
+              </div>
+              <h3>Know What You Are Losing</h3>
+              <p>Even when you pay the minimum due properly, you may lose up to ₹4,500 in interest on ₹1 lakh outstanding.</p>
             </motion.div>
-            <motion.div className="feature-card" variants={staggerItemVariants} whileHover={{ y: -4, rotateX: 1.5, rotateY: -1.5 }}>
-              <div className="feature-icon-wrap"><BadgeCheck size={22} /><span className="feature-gold-dot" /></div>
-              <h3>Verified Card Information</h3>
-              <p>Only verified terms are presented; unconfirmed details are transparently labelled.</p>
+            <motion.div
+              className="feature-card"
+              variants={staggerItemVariants}
+              whileHover={{ y: -4, rotateX: 1.5, rotateY: -1.5 }}
+              role="button"
+              tabIndex={0}
+              style={{ cursor: 'pointer' }}
+              onClick={() => navigateTo('contact')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigateTo('contact');
+                }
+              }}
+            >
+              <div className="feature-icon-wrap feature-icon-wrap--shield">
+                <svg
+                  className="feature-icon feature-icon--shield"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    className="af-shield-outline"
+                    d="M12 2.2c-1.8 1.5-4.3 2.8-6.9 2.8a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.57 8.94a1 1 0 0 0 .66 0C16.4 20.5 19.9 18 19.9 13V6a1 1 0 0 0-1-1c-2.6 0-5.1-1.3-6.9-2.8Z"
+                    pathLength="1"
+                  />
+                  <path
+                    className="af-shield-check"
+                    d="m9 12 2 2 4-4"
+                    pathLength="1"
+                  />
+                </svg>
+                <span className="feature-gold-dot" />
+              </div>
+              <h3>What Can You Do to Prevent It?</h3>
+              <p>If you need this information now, scroll down for more details.</p>
             </motion.div>
           </motion.div>
         </section>
@@ -990,13 +858,6 @@ function App() {
                 >
                   <MessageCircle size={15} aria-hidden="true" /> Ask on WhatsApp
                 </a>
-                <button
-                  type="button"
-                  className="outline-button faq-topics-btn"
-                  onClick={() => navigateTo('help')}
-                >
-                  All help topics <ArrowRight size={14} aria-hidden="true" />
-                </button>
               </div>
             </div>
           </div>

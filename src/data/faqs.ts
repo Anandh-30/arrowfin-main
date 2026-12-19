@@ -41,7 +41,7 @@ export const HELP_FAQS: HelpFaqItem[] = [
   {
     question: 'What if a payment fails?',
     answer:
-      'Confirmation pending — please contact our Saidapet team on +91 93458 52029 or Sakthiksfeb12@gmail.com for assistance.',
+      'Confirmation pending — please contact our Saidapet team on +91 93458 52029 or arrowfin.chennai@gmail.com for assistance.',
     needsConfirmation: true,
   },
   {
@@ -53,7 +53,7 @@ export const HELP_FAQS: HelpFaqItem[] = [
   {
     question: 'Do I have to visit the branch?',
     answer:
-      'You can call (+91 93458 52029), WhatsApp, email (Sakthiksfeb12@gmail.com), or visit our Saidapet branch at 2nd Floor, Jeenis Road, Saidapet, Chennai – 600 015. Confirmation pending on which services require an in-person visit.',
+      'You can call (+91 93458 52029), WhatsApp, email (arrowfin.chennai@gmail.com), or visit our Saidapet branch at 2nd Floor, Jeenis Road, Saidapet, Chennai – 600 015. Confirmation pending on which services require an in-person visit.',
     needsConfirmation: true,
   },
   {

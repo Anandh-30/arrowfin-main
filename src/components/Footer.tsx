@@ -4,7 +4,7 @@ import { ArrowFinLogo } from '@/components/ArrowFinLogo';
 import { sectionRevealVariants, VIEWPORT_ONCE } from '@/lib/motion';
 import './Footer.css';
 
-export type SitePage = 'home' | 'contact' | 'help';
+export type SitePage = 'home' | 'contact';
 
 export interface FooterProps {
   onNavigate: (page: SitePage, sectionId?: string, preselectService?: string) => void;
@@ -133,11 +133,6 @@ export function Footer({ onNavigate }: FooterProps) {
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('help')}>
-                  Help &amp; FAQs
-                </button>
-              </li>
-              <li>
                 <button type="button" onClick={() => onNavigate('contact')}>
                   Contact Us
                 </button>
@@ -166,9 +161,9 @@ export function Footer({ onNavigate }: FooterProps) {
                 <MessageCircle size={14} aria-hidden="true" />
                 <span>WhatsApp</span>
               </a>
-              <a href="mailto:Sakthiksfeb12@gmail.com" className="footer-contact-link">
+              <a href="mailto:arrowfin.chennai@gmail.com" className="footer-contact-link">
                 <Mail size={14} aria-hidden="true" />
-                <span>Sakthiksfeb12@gmail.com</span>
+                <span>arrowfin.chennai@gmail.com</span>
               </a>
               <div className="footer-hours">
                 <p>Mon – Sat: 11:00 AM – 8:00 PM</p>
@@ -215,7 +210,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <span>
               <strong>Grievance contact:</strong> R. Sakthivel (Proprietor) ·{' '}
               <a href="tel:+919345852029">+91 93458 52029</a> ·{' '}
-              <a href="mailto:Sakthiksfeb12@gmail.com">Sakthiksfeb12@gmail.com</a>
+              <a href="mailto:arrowfin.chennai@gmail.com">arrowfin.chennai@gmail.com</a>
             </span>
           </div>
         </div>
